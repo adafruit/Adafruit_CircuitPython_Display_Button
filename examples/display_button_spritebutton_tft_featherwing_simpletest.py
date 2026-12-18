@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2024 DJDevon3
 # SPDX-License-Identifier: MIT
+import sys
 import time
 
 import adafruit_stmpe610  # TFT Featherwing V1 touch driver
@@ -7,13 +8,18 @@ import board
 import digitalio
 import displayio
 import fourwire
+import supervisor
 import terminalio
 from adafruit_hx8357 import HX8357  # TFT Featherwing display driver
 
 from adafruit_button.sprite_button import SpriteButton
 
 # 3.5" TFT Featherwing is 480x320
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 DISPLAY_WIDTH = 480
 DISPLAY_HEIGHT = 320
 
@@ -23,6 +29,9 @@ tft_cs = board.D9
 tft_dc = board.D10
 display_bus = fourwire.FourWire(spi, command=tft_dc, chip_select=tft_cs)
 display = HX8357(display_bus, width=DISPLAY_WIDTH, height=DISPLAY_HEIGHT)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 display.rotation = 0
 _touch_flip = (False, True)
 
