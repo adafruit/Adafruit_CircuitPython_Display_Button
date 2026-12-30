@@ -158,6 +158,8 @@ class ButtonBase(Group):
     @selected_label.setter
     def selected_label(self, new_color: Union[int, Tuple[int, int, int]]) -> None:
         self._selected_label = _check_color(new_color)
+        if self._label is not None and self.selected:
+            self._label.color = self._selected_label
 
     @property
     def label_color(self) -> int:
@@ -167,7 +169,8 @@ class ButtonBase(Group):
     @label_color.setter
     def label_color(self, new_color: Union[int, Tuple[int, int, int]]) -> None:
         self._label_color = _check_color(new_color)
-        self._label.color = self._label_color
+        if self._label is not None and not self.selected:
+            self._label.color = self._label_color
 
     @property
     def name(self) -> str:
